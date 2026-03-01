@@ -1,0 +1,50 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: CheckoutService
+      id: checkoutservice
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: CheckoutService
+        setup-command: ''
+        command: 'mvn -Dtest=CheckoutServiceTest test  '
+        timeout: 10
+        max-score: 40
+    - name: BillableItem
+      id: billableitem
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: BillableItem
+        setup-command: ''
+        command: mvn -Dtest=BillableItemTest test
+        timeout: 10
+        max-score: 30
+    - name: PaymentMethod
+      id: paymentmethod
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: PaymentMethod
+        setup-command: ''
+        command: mvn -Dtest=PaymentMethodTest test
+        timeout: 10
+        max-score: 30
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        CHECKOUTSERVICE_RESULTS: "${{steps.checkoutservice.outputs.result}}"
+        BILLABLEITEM_RESULTS: "${{steps.billableitem.outputs.result}}"
+        PAYMENTMETHOD_RESULTS: "${{steps.paymentmethod.outputs.result}}"
+      with:
+        runners: checkoutservice,billableitem,paymentmethod
